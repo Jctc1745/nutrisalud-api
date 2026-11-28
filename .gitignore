@@ -1,0 +1,24 @@
+# Maven
+target/
+
+# Eclipse / STS
+.classpath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+bin/
+
+# IntelliJ / VS Code
+.idea/
+*.iml
+.vscode/
+
+# Sistema y logs
+*.log
+.DS_Store
+Thumbs.db
+
+# Credenciales
+.env
+application-local.properties

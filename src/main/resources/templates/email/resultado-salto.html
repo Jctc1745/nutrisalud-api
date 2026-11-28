@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"></head>
+<body style="font-family: Arial, sans-serif; color: #222;">
+  <h2 style="color: #0b6b4f;">NutriSalud - Resultado de salto vertical</h2>
+  <p>Hola <b th:text="${nombre}">Trabajador</b>,</p>
+  <p>Estos son los resultados de tu prueba realizada el
+     <span th:text="${fecha}">01/01/2026 09:00</span>:</p>
+  <table style="border-collapse: collapse;" cellpadding="8" border="1">
+    <tr><td>Peso</td><td th:text="${peso} + ' kg'">70 kg</td></tr>
+    <tr><td>Altura del salto</td><td th:text="${altura} + ' cm'">40.0 cm</td></tr>
+    <tr><td>Indicador de rendimiento (potencia pico)</td>
+        <td><b th:text="${indicador} + ' W'">3544.00 W</b></td></tr>
+  </table>
+  <p style="font-size: 12px; color: #777;">
+    Mensaje autom&aacute;tico de NutriSalud. Si tienes dudas, consulta con tu m&eacute;dico ocupacional.
+  </p>
+</body>
+</html>
