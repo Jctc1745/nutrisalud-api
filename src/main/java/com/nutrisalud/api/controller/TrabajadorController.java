@@ -1,3 +1,4 @@
+
 package com.nutrisalud.api.controller;
 
 import java.util.List;
@@ -32,5 +33,16 @@ public class TrabajadorController {
     @GetMapping("/dni/{dni}")
     public TrabajadorResponse buscarPorDni(@PathVariable String dni) {
         return service.buscarPorDni(dni);
+    }
+
+    @PutMapping("/{id}")
+    public TrabajadorResponse modificar(@PathVariable Long id,
+                                        @Valid @RequestBody TrabajadorRequest request) {
+        return service.modificar(id, request);
+    }
+
+    @GetMapping("/empresas")
+    public List<String> empresas() {
+        return service.listarEmpresas();
     }
 }

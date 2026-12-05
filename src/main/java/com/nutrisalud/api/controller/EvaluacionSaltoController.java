@@ -2,6 +2,7 @@ package com.nutrisalud.api.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import com.nutrisalud.api.dto.SaltoCorreccionRequest;
 import com.nutrisalud.api.dto.SaltoRequest;
 import com.nutrisalud.api.dto.SaltoResponse;
 import com.nutrisalud.api.service.SaltoService;
@@ -21,5 +22,17 @@ public class EvaluacionSaltoController {
     @ResponseStatus(HttpStatus.CREATED)
     public SaltoResponse registrar(@Valid @RequestBody SaltoRequest request) {
         return service.registrar(request);
+    }
+
+    @PutMapping("/{id}")
+    public SaltoResponse corregir(@PathVariable Long id,
+                                  @Valid @RequestBody SaltoCorreccionRequest request) {
+        return service.corregir(id, request);
+    }
+
+    @PostMapping("/{id}/anular")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void anular(@PathVariable Long id) {
+        service.anular(id);
     }
 }

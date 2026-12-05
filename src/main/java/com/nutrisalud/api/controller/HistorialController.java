@@ -21,11 +21,12 @@ public class HistorialController {
     @GetMapping
     public List<HistorialItemResponse> consultar(
             @RequestParam(required = false) String dni,
+            @RequestParam(required = false) String empresa,
             @RequestParam(required = false) TipoEvaluacion tipo,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
-        return service.consultar(dni, tipo, desde, hasta);
+        return service.consultar(dni, empresa, tipo, desde, hasta);
     }
 }

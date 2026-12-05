@@ -1,11 +1,14 @@
+
 package com.nutrisalud.api.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.nutrisalud.api.dto.SaltoRequest;
 import com.nutrisalud.api.dto.SaltoResponse;
+import com.nutrisalud.api.dto.SaltoCorreccionRequest;
 import com.nutrisalud.api.entity.EvaluacionSalto;
 import com.nutrisalud.api.entity.Trabajador;
 import com.nutrisalud.api.exception.RecursoNoEncontradoException;
@@ -22,11 +25,10 @@ public class SaltoService {
 
     private final TrabajadorRepository trabajadorRepository;
     private final EvaluacionSaltoRepository saltoRepository;
-    
     private final CorreoService correoService;
 
     public SaltoService(TrabajadorRepository trabajadorRepository,
-                        EvaluacionSaltoRepository saltoRepository, 
+                        EvaluacionSaltoRepository saltoRepository,
                         CorreoService correoService) {
         this.trabajadorRepository = trabajadorRepository;
         this.saltoRepository = saltoRepository;
@@ -60,6 +62,46 @@ public class SaltoService {
         return aRespuesta(guardada);
     }
 
+    @Transactional
+    public SaltoResponse corregir(Long id, SaltoCorreccionRequest req) {
+        EvaluacionSalto ev = buscarActiva(id);
+
+        if (req.alcanceSaltoCm().compareTo(req.alcancePieCm()) < 0) {
+            throw new ReglaNegocioException(
+                    "El alcance en salto no puede ser menor al alcance de pie");
+        }
+
+        BigDecimal altura = calcularAltura(req.alcancePieCm(), req.alcanceSaltoCm());
+        ev.setPesoKg(req.pesoKg());
+        ev.setAlcancePieCm(req.alcancePieCm());
+        ev.setAlcanceSaltoCm(req.alcanceSaltoCm());
+        ev.setAlturaSaltoCm(altura);
+        ev.setIndicadorRendimiento(calcularIndicador(altura, req.pesoKg()));
+        ev.setFechaModificacion(LocalDateTime.now());
+
+        return aRespuesta(saltoRepository.save(ev));
+    }
+
+    @Transactional
+    public void anular(Long id) {
+        EvaluacionSalto ev = buscarActiva(id);
+        ev.setAnulada(true);
+        ev.setFechaModificacion(LocalDateTime.now());
+        saltoRepository.save(ev);
+    }
+
+    private EvaluacionSalto buscarActiva(Long id) {
+        EvaluacionSalto ev = saltoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No existe la evaluacion de salto con id " + id));
+
+        if (ev.isAnulada()) {
+            throw new ReglaNegocioException("La evaluacion ya esta anulada");
+        }
+
+        return ev;
+    }
+
     // Altura del salto = alcance en salto - alcance de pie (cm)
     public static BigDecimal calcularAltura(BigDecimal alcancePie, BigDecimal alcanceSalto) {
         return alcanceSalto.subtract(alcancePie).setScale(1, RoundingMode.HALF_UP);
@@ -70,9 +112,11 @@ public class SaltoService {
         BigDecimal potencia = COEF_ALTURA.multiply(alturaCm)
                 .add(COEF_PESO.multiply(pesoKg))
                 .subtract(CONSTANTE);
+
         if (potencia.signum() < 0) {
             potencia = BigDecimal.ZERO;
         }
+
         return potencia.setScale(2, RoundingMode.HALF_UP);
     }
 

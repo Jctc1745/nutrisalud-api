@@ -33,6 +33,12 @@ public class EvaluacionSalto {
 
     @Column(name = "fecha_evaluacion", nullable = false, updatable = false)
     private LocalDateTime fechaEvaluacion;
+    
+    @Column(nullable = false)
+    private boolean anulada = false;
+
+    @Column(name = "fecha_modificacion")
+    private LocalDateTime fechaModificacion;
 
     @PrePersist
     void antesDeGuardar() { this.fechaEvaluacion = LocalDateTime.now(); }
@@ -99,6 +105,22 @@ public class EvaluacionSalto {
 
 	public void setFechaEvaluacion(LocalDateTime fechaEvaluacion) {
 		this.fechaEvaluacion = fechaEvaluacion;
+	}
+
+	public boolean isAnulada() {
+		return anulada;
+	}
+
+	public void setAnulada(boolean anulada) {
+		this.anulada = anulada;
+	}
+
+	public LocalDateTime getFechaModificacion() {
+		return fechaModificacion;
+	}
+
+	public void setFechaModificacion(LocalDateTime fechaModificacion) {
+		this.fechaModificacion = fechaModificacion;
 	}
 
     

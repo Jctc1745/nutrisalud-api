@@ -1,3 +1,4 @@
+
 package com.nutrisalud.api.service;
 
 import java.util.List;
@@ -52,6 +53,36 @@ public class TrabajadorService {
                 .map(this::aRespuesta)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe un trabajador con el DNI " + dni));
+    }
+
+    @Transactional
+    public TrabajadorResponse modificar(Long id, TrabajadorRequest req) {
+        Trabajador t = repository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No existe el trabajador con id " + id));
+
+        String dni = req.dni().trim();
+        String correo = req.correo().trim().toLowerCase();
+
+        if (repository.existsByDniAndIdNot(dni, id)) {
+            throw new RecursoDuplicadoException("Ya existe un trabajador con el DNI " + dni);
+        }
+        if (repository.existsByCorreoAndIdNot(correo, id)) {
+            throw new RecursoDuplicadoException("Ya existe un trabajador con el correo " + correo);
+        }
+
+        t.setNombres(req.nombres().trim());
+        t.setApellidos(req.apellidos().trim());
+        t.setDni(dni);
+        t.setCorreo(correo);
+        t.setEmpresa(req.empresa().trim());
+
+        return aRespuesta(repository.save(t));
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> listarEmpresas() {
+        return repository.listarEmpresas();
     }
 
     private TrabajadorResponse aRespuesta(Trabajador t) {

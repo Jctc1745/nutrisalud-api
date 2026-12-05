@@ -1,3 +1,4 @@
+
 package com.nutrisalud.api.repository;
 
 import java.time.LocalDateTime;
@@ -12,6 +13,7 @@ public interface EvaluacionSaltoRepository extends JpaRepository<EvaluacionSalto
     @Query("""
             SELECT e FROM EvaluacionSalto e JOIN FETCH e.trabajador t
             WHERE (:dni = '' OR t.dni = :dni)
+              AND e.anulada = false
               AND e.fechaEvaluacion >= :desde
               AND e.fechaEvaluacion < :hasta
             ORDER BY e.fechaEvaluacion DESC

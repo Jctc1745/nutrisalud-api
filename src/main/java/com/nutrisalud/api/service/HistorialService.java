@@ -34,14 +34,20 @@ public class HistorialService {
     @Transactional(readOnly = true)
     public List<HistorialItemResponse> consultar(String dni, TipoEvaluacion tipo,
                                                  LocalDate desde, LocalDate hasta) {
+        return consultar(dni, null, tipo, desde, hasta);
+    }
+
+    @Transactional(readOnly = true)
+    public List<HistorialItemResponse> consultar(String dni, String empresa, TipoEvaluacion tipo,
+                                                 LocalDate desde, LocalDate hasta) {
         if (desde != null && hasta != null && desde.isAfter(hasta)) {
             throw new ReglaNegocioException(
                     "La fecha desde no puede ser posterior a la fecha hasta");
         }
 
         String dniFiltro = dni == null ? "" : dni.trim();
+        String empresaFiltro = empresa == null ? "" : empresa.trim();
         LocalDateTime inicio = desde == null ? INICIO : desde.atStartOfDay();
-        // hasta es exclusivo: se incluye todo el dia indicado
         LocalDateTime fin = hasta == null ? FIN : hasta.plusDays(1).atStartOfDay();
 
         List<HistorialItemResponse> resultado = new ArrayList<>();
@@ -53,6 +59,10 @@ public class HistorialService {
         if (tipo == null || tipo == TipoEvaluacion.SALTO) {
             saltoRepository.buscar(dniFiltro, inicio, fin)
                     .forEach(e -> resultado.add(deSalto(e)));
+        }
+
+        if (!empresaFiltro.isEmpty()) {
+            resultado.removeIf(i -> !i.empresa().equalsIgnoreCase(empresaFiltro));
         }
 
         resultado.sort(Comparator.comparing(HistorialItemResponse::fecha).reversed());

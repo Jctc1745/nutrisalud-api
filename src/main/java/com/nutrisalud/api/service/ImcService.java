@@ -1,15 +1,19 @@
+
 package com.nutrisalud.api.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.nutrisalud.api.dto.ImcRequest;
 import com.nutrisalud.api.dto.ImcResponse;
+import com.nutrisalud.api.dto.ImcCorreccionRequest;
 import com.nutrisalud.api.entity.EvaluacionImc;
 import com.nutrisalud.api.entity.Trabajador;
 import com.nutrisalud.api.enums.ClasificacionImc;
 import com.nutrisalud.api.exception.RecursoNoEncontradoException;
+import com.nutrisalud.api.exception.ReglaNegocioException;
 import com.nutrisalud.api.repository.EvaluacionImcRepository;
 import com.nutrisalud.api.repository.TrabajadorRepository;
 
@@ -18,7 +22,6 @@ public class ImcService {
 
     private final TrabajadorRepository trabajadorRepository;
     private final EvaluacionImcRepository imcRepository;
-
     private final CorreoService correoService;
 
     public ImcService(TrabajadorRepository trabajadorRepository,
@@ -47,6 +50,40 @@ public class ImcService {
         EvaluacionImc guardada = imcRepository.save(ev);
         correoService.notificarImc(guardada);
         return aRespuesta(guardada);
+    }
+
+    @Transactional
+    public ImcResponse corregir(Long id, ImcCorreccionRequest req) {
+        EvaluacionImc ev = buscarActiva(id);
+
+        BigDecimal imc = calcularImc(req.pesoKg(), req.tallaM());
+        ev.setPesoKg(req.pesoKg());
+        ev.setTallaM(req.tallaM());
+        ev.setImc(imc);
+        ev.setClasificacion(ClasificacionImc.desde(imc));
+        ev.setFechaModificacion(LocalDateTime.now());
+
+        return aRespuesta(imcRepository.save(ev));
+    }
+
+    @Transactional
+    public void anular(Long id) {
+        EvaluacionImc ev = buscarActiva(id);
+        ev.setAnulada(true);
+        ev.setFechaModificacion(LocalDateTime.now());
+        imcRepository.save(ev);
+    }
+
+    private EvaluacionImc buscarActiva(Long id) {
+        EvaluacionImc ev = imcRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No existe la evaluacion de IMC con id " + id));
+
+        if (ev.isAnulada()) {
+            throw new ReglaNegocioException("La evaluacion ya esta anulada");
+        }
+
+        return ev;
     }
 
     // IMC = peso (kg) / talla (m) ^ 2, redondeado a 2 decimales
