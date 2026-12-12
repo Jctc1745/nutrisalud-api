@@ -39,7 +39,7 @@ public class CorreoService {
         this.remitente = remitente;
     }
 
-    public void notificarImc(EvaluacionImc ev) {
+    public NotificacionCorreo notificarImc(EvaluacionImc ev) {
         Trabajador t = ev.getTrabajador();
         Context ctx = new Context();
         ctx.setVariable("nombre", t.getNombres() + " " + t.getApellidos());
@@ -49,12 +49,12 @@ public class CorreoService {
         ctx.setVariable("imc", ev.getImc());
         ctx.setVariable("clasificacion", ev.getClasificacion().getEtiqueta());
 
-        enviar(t, TipoEvaluacion.IMC, ev.getId(),
+        return enviar(t, TipoEvaluacion.IMC, ev.getId(),
                 "Resultado de tu evaluacion de IMC - NutriSalud",
                 "email/resultado-imc", ctx);
     }
 
-    public void notificarSalto(EvaluacionSalto ev) {
+    public NotificacionCorreo notificarSalto(EvaluacionSalto ev) {
         Trabajador t = ev.getTrabajador();
         Context ctx = new Context();
         ctx.setVariable("nombre", t.getNombres() + " " + t.getApellidos());
@@ -63,13 +63,13 @@ public class CorreoService {
         ctx.setVariable("altura", ev.getAlturaSaltoCm());
         ctx.setVariable("indicador", ev.getIndicadorRendimiento());
 
-        enviar(t, TipoEvaluacion.SALTO, ev.getId(),
+        return enviar(t, TipoEvaluacion.SALTO, ev.getId(),
                 "Resultado de tu prueba de salto vertical - NutriSalud",
                 "email/resultado-salto", ctx);
     }
 
-    private void enviar(Trabajador t, TipoEvaluacion tipo, Long evaluacionId,
-                        String asunto, String plantilla, Context ctx) {
+    private NotificacionCorreo enviar(Trabajador t, TipoEvaluacion tipo, Long evaluacionId,
+                                      String asunto, String plantilla, Context ctx) {
         EstadoEnvio estado;
         String error = null;
         try {
@@ -95,7 +95,7 @@ public class CorreoService {
         n.setDestinatario(t.getCorreo());
         n.setEstado(estado);
         n.setMensajeError(error);
-        notificacionRepository.save(n);
+        return notificacionRepository.save(n);
     }
 
     private String recortar(String texto) {

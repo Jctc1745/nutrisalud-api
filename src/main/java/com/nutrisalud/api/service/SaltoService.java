@@ -8,8 +8,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.nutrisalud.api.dto.SaltoRequest;
 import com.nutrisalud.api.dto.SaltoResponse;
+import com.nutrisalud.api.dto.NotificacionResponse;
 import com.nutrisalud.api.dto.SaltoCorreccionRequest;
 import com.nutrisalud.api.entity.EvaluacionSalto;
+import com.nutrisalud.api.entity.NotificacionCorreo;
 import com.nutrisalud.api.entity.Trabajador;
 import com.nutrisalud.api.exception.RecursoNoEncontradoException;
 import com.nutrisalud.api.exception.ReglaNegocioException;
@@ -127,5 +129,12 @@ public class SaltoService {
                 e.getPesoKg(), e.getAlcancePieCm(), e.getAlcanceSaltoCm(),
                 e.getAlturaSaltoCm(), e.getIndicadorRendimiento(),
                 e.getFechaEvaluacion());
+    }
+    
+    @Transactional
+    public NotificacionResponse reenviar(Long id) {
+        EvaluacionSalto ev = buscarActiva(id);
+        NotificacionCorreo n = correoService.notificarSalto(ev);
+        return NotificacionResponse.de(n);
     }
 }

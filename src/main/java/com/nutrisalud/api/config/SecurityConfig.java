@@ -44,16 +44,39 @@ public class SecurityConfig {
             .cors(Customizer.withDefaults())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/error").permitAll()
-                .requestMatchers("/api/auth/login").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/trabajadores/**")
-                    .hasAnyRole("EVALUADOR", "MEDICO", "ADMIN")
-                .requestMatchers("/api/trabajadores/**").hasAnyRole("EVALUADOR", "ADMIN")
-                .requestMatchers("/api/evaluaciones/**").hasAnyRole("EVALUADOR", "ADMIN")
-                .requestMatchers("/api/historial/**").hasAnyRole("EVALUADOR", "MEDICO", "ADMIN")
-                .requestMatchers("/api/evolucion/**").hasAnyRole("MEDICO", "ADMIN")
-                .anyRequest().authenticated())
+
+            	    .requestMatchers(HttpMethod.OPTIONS, "/**")
+            	        .permitAll()
+
+            	    .requestMatchers("/error")
+            	        .permitAll()
+
+            	    .requestMatchers("/api/auth/login")
+            	        .permitAll()
+
+            	    .requestMatchers("/api/usuarios/**")
+            	        .hasRole("ADMIN")
+
+            	    .requestMatchers(HttpMethod.GET, "/api/trabajadores/**")
+            	        .hasAnyRole("EVALUADOR", "MEDICO", "ADMIN")
+
+            	    .requestMatchers("/api/trabajadores/**")
+            	        .hasAnyRole("EVALUADOR", "ADMIN")
+
+            	    .requestMatchers("/api/evaluaciones/**")
+            	        .hasAnyRole("EVALUADOR", "ADMIN")
+
+            	    .requestMatchers("/api/historial/**")
+            	        .hasAnyRole("EVALUADOR", "MEDICO", "ADMIN")
+
+            	    .requestMatchers(
+            	        "/api/evolucion/**",
+            	        "/api/comparacion/**",
+            	        "/api/indicadores/**",
+            	        "/api/reportes/**"
+            	    ).hasAnyRole("MEDICO", "ADMIN")
+
+            	    .anyRequest().authenticated())
             .oauth2ResourceServer(oauth -> oauth
                 .jwt(jwt -> jwt.jwtAuthenticationConverter(convertidor())));
         return http.build();
@@ -88,6 +111,7 @@ public class SecurityConfig {
         CorsConfiguration cfg = new CorsConfiguration();
         cfg.setAllowedOrigins(List.of("http://localhost:4200"));
         cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        cfg.setExposedHeaders(List.of("Content-Disposition"));
         cfg.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", cfg);

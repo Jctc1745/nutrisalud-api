@@ -8,8 +8,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.nutrisalud.api.dto.ImcRequest;
 import com.nutrisalud.api.dto.ImcResponse;
+import com.nutrisalud.api.dto.NotificacionResponse;
 import com.nutrisalud.api.dto.ImcCorreccionRequest;
 import com.nutrisalud.api.entity.EvaluacionImc;
+import com.nutrisalud.api.entity.NotificacionCorreo;
 import com.nutrisalud.api.entity.Trabajador;
 import com.nutrisalud.api.enums.ClasificacionImc;
 import com.nutrisalud.api.exception.RecursoNoEncontradoException;
@@ -97,5 +99,12 @@ public class ImcService {
                 t.getNombres() + " " + t.getApellidos(), t.getDni(),
                 e.getPesoKg(), e.getTallaM(), e.getImc(),
                 e.getClasificacion().getEtiqueta(), e.getFechaEvaluacion());
+    }
+    
+    @Transactional
+    public NotificacionResponse reenviar(Long id) {
+        EvaluacionImc ev = buscarActiva(id);
+        NotificacionCorreo n = correoService.notificarImc(ev);
+        return NotificacionResponse.de(n);
     }
 }
